@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "pg: needs a reachable local PostgreSQL server; creates and drops asmqa_pg_* databases only",
+]

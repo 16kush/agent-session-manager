@@ -1,0 +1,13 @@
+/* Velvet Terracotta — Warm Linen, Espresso & Clay */
+[data-theme="bohemian"][data-mode="light"] {
+  color-scheme: light;
+  --bg: #f6f0e8; --panel: #fcf9f4; --panel-2: #ede3d5; --border: #dfd1be;
+  --text: #34251c; --muted: #7c6859; --accent: #c86d51; --accent-contrast: #ffffff;
+  --claude: #b85d3b; --gemini: #6b7d5c; --agy: #4d7c74; --dot: rgba(200, 109, 81, 0.07);
+}
+[data-theme="bohemian"][data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #191310; --panel: #221a16; --panel-2: #2d221d; --border: #41322a;
+  --text: #f3ebe1; --muted: #b5a395; --accent: #d98266; --accent-contrast: #191310;
+  --claude: #e59866; --gemini: #9bb087; --agy: #73b5a8; --dot: rgba(217, 130, 102, 0.07);
+}

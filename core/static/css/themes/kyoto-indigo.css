@@ -1,0 +1,13 @@
+/* Kyoto Indigo — Wabi-Sabi Washi & Misty Sage */
+[data-theme="japanese"][data-mode="light"] {
+  color-scheme: light;
+  --bg: #f3f2ed; --panel: #faf9f6; --panel-2: #e7e6de; --border: #d4d2c7;
+  --text: #222624; --muted: #656b67; --accent: #4c6b61; --accent-contrast: #faf9f6;
+  --claude: #b96250; --gemini: #486882; --agy: #4c7a5f; --dot: rgba(76, 107, 97, 0.06);
+}
+[data-theme="japanese"][data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #111514; --panel: #171d1b; --panel-2: #1f2724; --border: #2e3935;
+  --text: #ecebe4; --muted: #939e99; --accent: #7da393; --accent-contrast: #111514;
+  --claude: #d98773; --gemini: #7fa2bd; --agy: #7ab38e; --dot: rgba(125, 163, 147, 0.07);
+}

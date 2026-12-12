@@ -1,0 +1,13 @@
+/* Jaipur Saffron — Sandstone, Rosewood & Champagne */
+[data-theme="indian"][data-mode="light"] {
+  color-scheme: light;
+  --bg: #faf4ee; --panel: #fffcf8; --panel-2: #f1e4d8; --border: #e0ccb8;
+  --text: #321d24; --muted: #7a5c66; --accent: #b25668; --accent-contrast: #ffffff;
+  --claude: #c47c3e; --gemini: #4c6d7d; --agy: #b25668; --dot: rgba(178, 86, 104, 0.06);
+}
+[data-theme="indian"][data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #191115; --panel: #22171c; --panel-2: #2d1f25; --border: #442f38;
+  --text: #f7efe8; --muted: #bc9fa9; --accent: #dfa06b; --accent-contrast: #191115;
+  --claude: #e5ad76; --gemini: #7da7bc; --agy: #d98296; --dot: rgba(223, 160, 107, 0.07);
+}

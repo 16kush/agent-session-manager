@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kush UI Tool — Modular Local Console</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="stylesheet" href="/static/css/main.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>kush-ui-tool</h1>
+          <span class="subtitle mono">modular local console</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div id="stats-bar" class="stats-bar">Loading...</div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="topbar-actions" style="display:flex;gap:8px;align-items:center;"></div>
+        <button id="cmd-trigger" class="btn btn-secondary btn-icon-only mono" type="button" title="Command Palette (Ctrl+K)" aria-label="Command Palette (Ctrl+K)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+        </button>
+        <div class="theme-wrap">
+          <select id="theme-select" title="Color Theme">
+            <option value="midnight">Obsidian Pulse</option>
+            <option value="bohemian">Velvet Terracotta</option>
+            <option value="oldschool">Amber Terminal</option>
+            <option value="japanese">Kyoto Indigo</option>
+            <option value="european">Nordic Slate</option>
+            <option value="indian">Jaipur Saffron</option>
+          </select>
+          <button id="mode-toggle" class="mode-btn" type="button" title="Toggle Light / Dark mode" aria-label="Toggle Light / Dark mode">☀</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="app-sidebar" aria-label="Applications">
+      <div class="sidebar-heading mono">APPS</div>
+      <nav id="view-nav" class="view-nav" role="tablist"></nav>
+      <a class="sidebar-credit mono" href="https://github.com/16kush" target="_blank" rel="noopener noreferrer" title="Kush Shah on GitHub">by Kush Shah · @16kush</a>
+    </aside>
+    <div class="app-content">
+      <nav id="app-subnav" class="app-subnav" aria-label="App Views" hidden></nav>
+      <main class="main-pane" id="module-root"></main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+  <aside id="drawer" class="drawer" hidden>
+    <div class="drawer-top">
+      <div class="drawer-header">
+        <div class="drawer-title-wrap">
+          <span id="drawer-badge" class="badge"></span>
+          <h2 id="drawer-title">Details</h2>
+          <input id="drawer-title-input" class="drawer-title-input" type="text" maxlength="160" placeholder="Custom title…" hidden />
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button id="drawer-expand" class="btn btn-secondary btn-sm" type="button" title="Toggle wide drawer">⤢ Wide</button>
+          <button id="drawer-close" class="btn btn-secondary btn-sm" type="button" title="Close (Esc)">✕ Close</button>
+        </div>
+      </div>
+      <div id="drawer-meta" class="drawer-meta mono"></div>
+      <div class="drawer-bar">
+        <div id="drawer-tabs" class="drawer-tabs" hidden></div>
+        <div id="drawer-actions" class="drawer-actions"></div>
+      </div>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <dialog id="cmd-dialog" class="modal cmd-modal">
+    <input id="cmd-input" class="cmd-input mono" type="search" placeholder="Type a command, module, or theme..." autocomplete="off" />
+    <div id="cmd-results" class="cmd-results"></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal confirm-modal">
+    <div class="modal-head">
+      <h2 id="confirm-title">Confirm action</h2>
+    </div>
+    <p id="confirm-msg" class="modal-subtitle"></p>
+    <div class="modal-foot">
+      <button id="confirm-cancel" class="btn btn-secondary" type="button">Cancel</button>
+      <button id="confirm-ok" class="btn btn-danger" type="button">Confirm</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="/static/js/shell.js"></script>
+</body>
+</html>

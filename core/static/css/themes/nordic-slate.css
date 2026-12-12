@@ -1,0 +1,13 @@
+/* Nordic Slate — Scandinavian Kinfolk Fog & Denim */
+[data-theme="european"][data-mode="light"] {
+  color-scheme: light;
+  --bg: #f1f4f7; --panel: #ffffff; --panel-2: #e5ebf1; --border: #d1dae3;
+  --text: #1c242e; --muted: #606e7d; --accent: #4a6fa5; --accent-contrast: #ffffff;
+  --claude: #c27852; --gemini: #4a6fa5; --agy: #4d8a7e; --dot: rgba(74, 111, 165, 0.06);
+}
+[data-theme="european"][data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #10141a; --panel: #161c24; --panel-2: #1d2530; --border: #2c3747;
+  --text: #eaf0f6; --muted: #8f9cad; --accent: #7ca0cf; --accent-contrast: #10141a;
+  --claude: #dca078; --gemini: #7ca0cf; --agy: #74b3a6; --dot: rgba(124, 160, 207, 0.07);
+}

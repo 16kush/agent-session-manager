@@ -1,0 +1,13 @@
+/* Obsidian Pulse — Editorial Monochrome + Periwinkle */
+[data-theme="midnight"][data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #0b0d12; --panel: #12151d; --panel-2: #191d28; --border: #252b3b;
+  --text: #eceff4; --muted: #8e98ad; --accent: #818cf8; --accent-contrast: #0b0d12;
+  --claude: #e6a15c; --gemini: #7da6f8; --agy: #5ec9a7; --dot: rgba(129, 140, 248, 0.06);
+}
+[data-theme="midnight"][data-mode="light"] {
+  color-scheme: light;
+  --bg: #f6f7f9; --panel: #ffffff; --panel-2: #eceff4; --border: #dce1ea;
+  --text: #181c24; --muted: #5d6679; --accent: #4f46e5; --accent-contrast: #ffffff;
+  --claude: #b4692c; --gemini: #4355c9; --agy: #2c7a62; --dot: rgba(79, 70, 229, 0.05);
+}
