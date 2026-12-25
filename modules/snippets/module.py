@@ -95,6 +95,7 @@ def _build(ctx: ModuleContext) -> ModuleRuntime:
 MODULE = ModuleManifest(
     id="snippets",
     title="Snippets",
+    about="Commands and prompts you use again",
     app_id="snippets",
     app_title="Snippets",
     app_order=50,

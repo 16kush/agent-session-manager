@@ -119,6 +119,8 @@ export function installMockDom(ids = []) {
     setItem: (k, v) => store.set(k, String(v)),
     removeItem: (k) => store.delete(k),
     clear: () => store.clear(),
+    key: (i) => Array.from(store.keys())[i] ?? null,
+    get length() { return store.size; },
   };
   globalThis.document = {
     activeElement: null,

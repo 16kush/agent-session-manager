@@ -1,15 +1,16 @@
-"""Module manifest contract and dynamic discovery for Kush UI Tool."""
+"""Module manifest contract and dynamic discovery for Agent Session Manager."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 import importlib
-import json
-import os
 from pathlib import Path
 from typing import Any, Callable
 
 from fastapi import APIRouter
+
+from core.findings import Finding
+from core.settings import env_setting, load_settings
 
 MODULES_DIR = Path(__file__).resolve().parent.parent / "modules"
 
@@ -51,6 +52,8 @@ class ModuleManifest:
     id: str
     title: str
     static_dir: Path
+    about: str = ""  # one line for the settings page
+    missing: Callable[[Finding], str] | None = None  # what to do before the module is useful, or ""
     nav_tabs: tuple[NavTab, ...] = ()
     depends: tuple[str, ...] = ()
     css: tuple[str, ...] = ()
@@ -67,26 +70,23 @@ class ModuleManifest:
 
 
 def enabled_module_ids() -> set[str] | None:
-    """Return explicit module allowlist from `KUSH_MODULES` env, or None for all."""
-    raw = os.environ.get("KUSH_MODULES", "").strip()
+    """Return explicit module allowlist from the `ASM_MODULES` env, or None for all."""
+    raw = env_setting("MODULES")
     if not raw:
         return None
     return {part.strip() for part in raw.split(",") if part.strip()}
 
 
 def disabled_module_ids() -> set[str]:
-    """Modules switched off: `disabled_modules` in the app config plus `KUSH_DISABLED_MODULES` env.
+    """Modules switched off: `disabled_modules` in the app config plus the `ASM_DISABLED_MODULES` env.
 
     The code stays in place; removing an id from the list brings the module back on the next start.
     """
-    raw = os.environ.get("KUSH_DISABLED_MODULES", "")
+    raw = env_setting("DISABLED_MODULES")
     ids = {part.strip() for part in raw.split(",") if part.strip()}
-    cfg = Path.home() / ".config" / "agent-session-manager" / "config.json"
-    try:
-        listed = json.loads(cfg.read_text(encoding="utf-8")).get("disabled_modules") or []
-    except (OSError, ValueError, AttributeError):
-        listed = []
-    ids.update(str(x).strip() for x in listed if str(x).strip())
+    listed = load_settings().get("disabled_modules")
+    if isinstance(listed, list):
+        ids.update(str(x).strip() for x in listed if str(x).strip())
     return ids
 
 
@@ -120,7 +120,7 @@ def discover_modules(modules_dir: Path = MODULES_DIR, allowlist: set[str] | None
     if not modules_dir.is_dir():
         return []
     allowed = allowlist if allowlist is not None else enabled_module_ids()
-    # An explicit allowlist (tests, KUSH_MODULES) wins; otherwise honour the disabled list.
+    # An explicit allowlist (tests, ASM_MODULES) wins; otherwise honour the disabled list.
     disabled = disabled_module_ids() if allowed is None else set()
     manifests: list[ModuleManifest] = []
     for entry in sorted(modules_dir.iterdir(), key=lambda p: p.name):

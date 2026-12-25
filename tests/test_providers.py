@@ -775,7 +775,7 @@ def test_claude_reads_hyphenated_project_path_from_cwd(tmp_path: Path) -> None:
         json.dumps(
             {
                 "type": "user",
-                "cwd": "/home/odoo/Workspace/ai/agent-session-manager",
+                "cwd": "/home/user/code/agent-session-manager",
                 "timestamp": "2026-12-07T10:00:00Z",
                 "message": {"role": "user", "content": "Hello"},
             }
@@ -787,9 +787,9 @@ def test_claude_reads_hyphenated_project_path_from_cwd(tmp_path: Path) -> None:
     provider = ClaudeProvider(base_dir=claude_dir, trash_dir=tmp_path / "trash")
     sessions = provider.list_sessions()
     assert len(sessions) == 1
-    assert sessions[0].project_path == "/home/odoo/Workspace/ai/agent-session-manager"
+    assert sessions[0].project_path == "/home/user/code/agent-session-manager"
     assert sessions[0].project == "agent-session-manager"
-    assert "/home/odoo/Workspace/ai/agent-session-manager" in sessions[0].resume_command
+    assert "/home/user/code/agent-session-manager" in sessions[0].resume_command
 
 
 def test_trash_restore_refuses_to_overwrite_and_paths_outside_roots(tmp_path: Path) -> None:
@@ -844,7 +844,7 @@ def test_purging_agy_trash_drops_its_index_rows(tmp_path: Path) -> None:
         providers={"agy": AgyProvider(base_dir=agy_dir, trash_dir=trash_dir, ls_address="", csrf_token="")},
         trash_dir=trash_dir,
     )
-    client = TestClient(app, headers={"X-Requested-With": "kush-ui"})
+    client = TestClient(app, headers={"X-Requested-With": "agent-ctl"})
 
     def rows() -> int:
         with sqlite3.connect(agy_dir / "conversation_summaries.db") as conn:
@@ -873,7 +873,7 @@ def test_agy_hides_child_subagents_unless_include_temp(tmp_path: Path, monkeypat
                 conversation_id, title, preview, step_count, last_modified_time,
                 workspace_uris, status, not_fully_idle, killed,
                 parent_conversation_id, nesting_depth, agent_name
-            ) VALUES (?, '', '', 15, '2026-12-08T12:00:00Z', '["file:///home/odoo/Workspace"]', 'IDLE', 0, 0, 'agy-1', 1, 'research')
+            ) VALUES (?, '', '', 15, '2026-12-08T12:00:00Z', '["file:///home/user/code"]', 'IDLE', 0, 0, 'agy-1', 1, 'research')
             """,
             (sub_id,),
         )

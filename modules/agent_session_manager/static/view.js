@@ -157,14 +157,14 @@ export function applyTheme(theme, mode) {
 
 export function syncUrl(extraSession = null) {
   try {
-    const raw = localStorage.getItem("kush-state:agent_session_manager");
+    const raw = localStorage.getItem("asm-state:agent_session_manager");
     const saved = raw ? JSON.parse(raw) : {};
     saved.view = state.view;
     if (extraSession !== undefined) {
       if (extraSession) saved.session = extraSession;
       else delete saved.session;
     }
-    localStorage.setItem("kush-state:agent_session_manager", JSON.stringify(saved));
+    localStorage.setItem("asm-state:agent_session_manager", JSON.stringify(saved));
   } catch {
     // Ignore storage errors in restricted contexts
   }

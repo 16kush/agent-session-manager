@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import APIRouter
 
 from core.errors import BadRequest, Conflict, NotFound
+from core.findings import needs_repos
 from core.module_api import ModuleContext, ModuleManifest, ModuleRuntime, NavTab
 from modules.worktrees.service import (
     add_worktree,
@@ -78,6 +79,8 @@ def _build(ctx: ModuleContext) -> ModuleRuntime:
 MODULE = ModuleManifest(
     id="worktrees",
     title="Worktrees",
+    about="Git worktrees of your repositories",
+    missing=needs_repos,
     app_id="git",
     app_title="Git",
     app_order=20,

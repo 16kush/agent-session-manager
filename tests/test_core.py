@@ -1,4 +1,4 @@
-"""Tests for Kush UI Tool core shell, module discovery, and security middleware."""
+"""Tests for Agent Session Manager core shell, module discovery, and security middleware."""
 
 import re
 
@@ -23,21 +23,24 @@ def test_core_discovers_modules_and_routes(tmp_path: Path) -> None:
     res = client.get("/api/modules")
     assert res.status_code == 200
     ids = [m["id"] for m in res.json()["modules"]]
-    assert ids == [
+    # Modules that are not part of the public repository come on top of these.
+    general = [
         "agent_session_manager",
         "git_manager",
         "ports_monitor",
         "worktrees",
+        "review",
         "ai_usage",
         "snippets",
         "live_io",
     ]
+    assert [i for i in ids if i in general] == general
     apps_by_id = {m["id"]: m["app_id"] for m in res.json()["modules"]}
-    assert apps_by_id["git_manager"] == apps_by_id["worktrees"] == "git"
+    assert apps_by_id["git_manager"] == apps_by_id["worktrees"] == apps_by_id["review"] == "git"
     assert apps_by_id["ports_monitor"] == apps_by_id["live_io"] == "system"
     assert apps_by_id["agent_session_manager"] == "sessions"
     assert client.get("/").status_code == 200
-    assert "kush-ui-tool" in client.get("/").text
+    assert "<h1>Agent Session Manager</h1>" in client.get("/").text
 
     ov = client.get("/api/overview")
     assert ov.status_code == 200
@@ -138,7 +141,7 @@ def test_core_disabled_modules_from_config_and_env(tmp_path: Path, monkeypatch) 
     cfg.parent.mkdir(parents=True, exist_ok=True)
     old = cfg.read_text(encoding="utf-8") if cfg.exists() else None
     cfg.write_text('{"disabled_modules": ["snippets", "ai_usage"]}', encoding="utf-8")
-    monkeypatch.setenv("KUSH_DISABLED_MODULES", "live_io")
+    monkeypatch.setenv("ASM_DISABLED_MODULES", "live_io")
     try:
         app = create_app(
             module_kwargs={

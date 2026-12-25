@@ -1,27 +1,17 @@
-"""Git worktree inspection and management service for Kush UI Tool."""
+"""Git worktree inspection and management service for Agent Session Manager."""
 
 from __future__ import annotations
 
 import hashlib
-import os
 from pathlib import Path
 import re
 import subprocess
 from typing import Any
 
 from core.fs_utils import validate_safe_id
+from core.workspace import workspace_root as get_workspace_root
 
 _BRANCH_RE = re.compile(r"^[A-Za-z0-9._/\-]+$")
-
-
-def get_workspace_root(root: Path | None = None) -> Path:
-    """Return the workspace root directory containing git repositories."""
-    if root is not None:
-        return root.resolve()
-    env = os.environ.get("KUSH_WORKSPACE_DIR", "").strip()
-    if env:
-        return Path(env).resolve()
-    return Path("/home/odoo/Workspace").resolve()
 
 
 def _run_git(repo: Path, args: list[str], timeout: float = 10.0) -> subprocess.CompletedProcess[str]:

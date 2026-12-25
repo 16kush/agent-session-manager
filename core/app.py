@@ -1,4 +1,4 @@
-"""Kush UI Tool FastAPI core shell: security middleware and modular plugin loader."""
+"""Agent Session Manager FastAPI core shell: security middleware and modular plugin loader."""
 
 from __future__ import annotations
 
@@ -6,8 +6,9 @@ import asyncio
 from contextlib import asynccontextmanager
 import json
 from pathlib import Path
+import threading
 import time
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import urlparse
 import uuid
 
@@ -16,13 +17,16 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from core.errors import register_error_handlers
+from core.findings import look_around
 from core.module_api import ModuleContext, ModuleManifest, ModuleRuntime, discover_modules, sort_by_depends
+from core.settings import APP_TITLE, config_dir, migrate_old_config, owner_name
+from core.setup import build_router as build_setup_router, setup_needed
 from core.telemetry import TelemetryBus
 from core.workspace import workspace_root
 
 CORE_STATIC_DIR = Path(__file__).parent / "static"
 ALLOWED_HOSTS = {"127.0.0.1", "localhost", "testserver"}
-ALLOWED_CSRF_HEADERS = {"kush-ui", "agent-ctl"}
+ALLOWED_CSRF_HEADERS = {"agent-ctl", "kush-ui"}  # "kush-ui": pages still open from before the rename
 MUTATING_METHODS = {"POST", "DELETE", "PATCH", "PUT"}
 CSP_POLICY = (
     "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
@@ -58,28 +62,37 @@ def create_app(
     module_kwargs: dict[str, dict[str, Any]] | None = None,
     modules: list[ModuleManifest] | None = None,
     home: Path | None = None,
+    reload: Callable[[], None] | None = None,
 ) -> FastAPI:
-    """Create the Kush UI Tool shell app and mount all enabled plugin modules."""
+    """Create the Agent Session Manager shell app and mount all enabled plugin modules.
+
+    `reload` is called after the settings page saved, to load the chosen modules.
+    """
     shutdown_hooks: list[Any] = []
+
+    def _shutdown() -> None:
+        for fn in reversed(shutdown_hooks):
+            try:
+                fn()
+            except Exception:
+                pass
 
     @asynccontextmanager
     async def _lifespan(_app: FastAPI):
         try:
             yield
         finally:
-            for fn in reversed(shutdown_hooks):
-                try:
-                    fn()
-                except Exception:
-                    pass
+            _shutdown()
 
-    app = FastAPI(title="Kush UI Tool", version="2.0.0", docs_url=None, redoc_url=None, openapi_url=None, lifespan=_lifespan)
+    app = FastAPI(title=APP_TITLE, version="2.0.0", docs_url=None, redoc_url=None, openapi_url=None, lifespan=_lifespan)
     register_error_handlers(app)
     kwargs_by_id = module_kwargs or {}
     resolved_home = (home or Path.home()).resolve()
+    migrate_old_config(resolved_home)
     ws_root = workspace_root()
     telemetry = TelemetryBus()
     app.state.telemetry = telemetry
+    app.state.shutdown = _shutdown
     asset_prefix = f"/v/{uuid.uuid4().hex[:12]}"
     app.add_middleware(VersionedAssets)
 
@@ -138,7 +151,7 @@ def create_app(
         if mod.build is not None:
             ctx = ModuleContext(
                 home=resolved_home,
-                config_dir=resolved_home / ".config" / "kush-ui-tool",
+                config_dir=config_dir(resolved_home),
                 workspace_root=ws_root,
                 kwargs=dict(cfg),
             )
@@ -195,7 +208,15 @@ def create_app(
 
     @app.get("/api/modules")
     def get_modules() -> dict[str, Any]:
-        return {"modules": module_meta}
+        found = look_around(ws_root, resolved_home)
+        missing = {m.id: m.missing(found) for m, _rt in runtimes if m.missing is not None}
+        return {
+            "modules": [{**meta, "missing": missing.get(meta["id"], "")} for meta in module_meta],
+            "owner": owner_name(resolved_home),
+            "setup_needed": reload is not None and setup_needed(resolved_home),
+        }
+
+    app.include_router(build_setup_router(resolved_home, reload))
 
     @app.get("/api/overview")
     async def get_overview() -> dict[str, Any]:
@@ -273,4 +294,34 @@ def create_app(
     return app
 
 
-app = create_app()
+class ConsoleApp:
+    """The app that runs: rebuilt when the settings are saved, so nobody has to restart it."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._apps: list[FastAPI] = []
+        self.rebuild()
+
+    def rebuild(self) -> None:
+        with self._lock:
+            migrate_old_config()
+            # Before the first choice no module runs: some write files for the folder they are given.
+            self._apps.append(create_app(modules=[] if setup_needed() else None, reload=self.rebuild))
+
+    async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
+        if scope["type"] != "lifespan":
+            await self._apps[-1](scope, receive, send)
+            return
+        while True:
+            message = await receive()
+            if message["type"] == "lifespan.startup":
+                await send({"type": "lifespan.startup.complete"})
+            elif message["type"] == "lifespan.shutdown":
+                # An earlier app can have started processes in a module that is switched off now.
+                for built in self._apps:
+                    await asyncio.to_thread(built.state.shutdown)
+                await send({"type": "lifespan.shutdown.complete"})
+                return
+
+
+app = ConsoleApp()

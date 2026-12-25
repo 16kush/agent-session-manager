@@ -1,4 +1,4 @@
-"""In-memory ring-buffer telemetry bus for inbound/outbound Kush UI Tool traffic."""
+"""In-memory ring-buffer telemetry bus for inbound/outbound Agent Session Manager traffic."""
 
 from __future__ import annotations
 

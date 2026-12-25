@@ -51,7 +51,7 @@ def test_worktrees_lifecycle_and_safety(tmp_path: Path) -> None:
     bad = client.post(
         "/api/worktrees/add",
         json={"repo": "demo-repo", "branch": "feat-1", "path": "../escape", "create_branch": True},
-        headers={"X-Requested-With": "kush-ui"},
+        headers={"X-Requested-With": "agent-ctl"},
     )
     assert bad.status_code == 400
 
@@ -59,7 +59,7 @@ def test_worktrees_lifecycle_and_safety(tmp_path: Path) -> None:
     add_res = client.post(
         "/api/worktrees/add",
         json={"repo": "demo-repo", "branch": "feat-1", "path": "demo-repo-feat-1", "create_branch": True},
-        headers={"X-Requested-With": "kush-ui"},
+        headers={"X-Requested-With": "agent-ctl"},
     )
     assert add_res.status_code == 200
     wt_dir = ws / "demo-repo-feat-1"
@@ -72,7 +72,7 @@ def test_worktrees_lifecycle_and_safety(tmp_path: Path) -> None:
     rm_main = client.post(
         "/api/worktrees/remove",
         json={"repo": "demo-repo", "path": str(repo)},
-        headers={"X-Requested-With": "kush-ui"},
+        headers={"X-Requested-With": "agent-ctl"},
     )
     assert rm_main.status_code == 400
 
@@ -80,7 +80,7 @@ def test_worktrees_lifecycle_and_safety(tmp_path: Path) -> None:
     rm_wt = client.post(
         "/api/worktrees/remove",
         json={"repo": "demo-repo", "path": str(wt_dir)},
-        headers={"X-Requested-With": "kush-ui"},
+        headers={"X-Requested-With": "agent-ctl"},
     )
     assert rm_wt.status_code == 200
     assert not wt_dir.exists()
@@ -89,6 +89,6 @@ def test_worktrees_lifecycle_and_safety(tmp_path: Path) -> None:
     prune_res = client.post(
         "/api/worktrees/prune",
         json={"repo": "demo-repo"},
-        headers={"X-Requested-With": "kush-ui"},
+        headers={"X-Requested-With": "agent-ctl"},
     )
     assert prune_res.status_code == 200

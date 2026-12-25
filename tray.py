@@ -14,7 +14,7 @@ import threading
 import time
 import webbrowser
 
-APP_ID = "kush-ui-tool"
+APP_ID = "agent-session-manager"
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
@@ -50,11 +50,14 @@ def is_port_open(host: str, port: int, timeout: float = 0.3) -> bool:
 
 
 def build_uvicorn_cmd(base_dir: Path, host: str, port: int) -> list[str]:
-    """Build the uvicorn command using the project virtualenv if available."""
-    uvicorn_bin = base_dir / "venv" / "bin" / "uvicorn"
-    exe = str(uvicorn_bin) if uvicorn_bin.exists() else "uvicorn"
+    """Build the uvicorn command, or run.sh when the packages are not installed yet."""
+    python_bin = base_dir / "venv" / "bin" / "python"
+    if not python_bin.exists():
+        return [str(base_dir / "run.sh")]
     return [
-        exe,
+        str(python_bin),
+        "-m",
+        "uvicorn",
         "core.app:app",
         "--host",
         host,
@@ -126,7 +129,7 @@ class TrayApp:
             self.AppIndicator.IndicatorCategory.APPLICATION_STATUS,
         )
         self.indicator.set_status(self.AppIndicator.IndicatorStatus.ACTIVE)
-        self.indicator.set_title("Kush UI Tool")
+        self.indicator.set_title("Agent Session Manager")
 
         self._build_menu()
         self._refresh_status()
@@ -201,7 +204,8 @@ class TrayApp:
                 stderr=subprocess.DEVNULL,
             )
 
-        deadline = time.monotonic() + 8.0
+        # run.sh installs the packages on the first start
+        deadline = time.monotonic() + (180.0 if cmd[0].endswith("run.sh") else 8.0)
         while time.monotonic() < deadline:
             if is_port_open(self.host, self.port):
                 return True

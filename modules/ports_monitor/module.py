@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
+import sys
 from typing import Any
 
 from fastapi import APIRouter
 
 from core.errors import BadRequest, Forbidden, NotFound
+from core.findings import Finding
 from core.module_api import ModuleContext, ModuleManifest, ModuleRuntime, NavTab
 from modules.ports_monitor.service import kill_port_pid, list_ports, ports_fingerprint
 
@@ -47,9 +50,17 @@ def _build(_ctx: ModuleContext) -> ModuleRuntime:
     )
 
 
+def _missing(_found: Finding) -> str:
+    if sys.platform != "linux":
+        return "Works on Linux only."
+    return "" if shutil.which("ss") else "Needs the ss command: install the package iproute2."
+
+
 MODULE = ModuleManifest(
     id="ports_monitor",
     title="Ports",
+    about="What listens on which port",
+    missing=_missing,
     app_id="system",
     app_title="System",
     app_order=30,

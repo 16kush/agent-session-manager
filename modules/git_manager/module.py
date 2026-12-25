@@ -9,6 +9,7 @@ from fastapi import APIRouter
 
 from core.errors import BadRequest, NotFound
 from core.fs_utils import validate_safe_id
+from core.findings import needs_repos
 from core.module_api import ModuleContext, ModuleManifest, ModuleRuntime, NavTab
 from modules.git_manager.service import (
     cancel_git_helper_job,
@@ -111,6 +112,8 @@ def _build(ctx: ModuleContext) -> ModuleRuntime:
 MODULE = ModuleManifest(
     id="git_manager",
     title="Git Manager",
+    about="Branch and changes of all your repositories, fetch and pull",
+    missing=needs_repos,
     app_id="git",
     app_title="Git",
     app_order=20,

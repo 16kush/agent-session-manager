@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse, Response
 
 from core.fingerprint import ttl_cache
 from core.fs_utils import run_git
+from core.findings import needs_assistant
 from core.module_api import ModuleContext, ModuleManifest, ModuleRuntime, NavTab
 from core.providers import get_shared_providers
 from modules.agent_session_manager.models import (
@@ -544,6 +545,8 @@ def _build(ctx: ModuleContext) -> ModuleRuntime:
 MODULE = ModuleManifest(
     id="agent_session_manager",
     title="Agent Sessions",
+    about="Search, resume and export your AI chats",
+    missing=needs_assistant,
     app_id="sessions",
     app_title="Sessions",
     app_order=10,

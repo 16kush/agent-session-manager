@@ -1,4 +1,4 @@
-"""Listening port and process inspection service for Kush UI Tool."""
+"""Listening port and process inspection service for Agent Session Manager."""
 
 from __future__ import annotations
 
@@ -94,12 +94,12 @@ def inspect_pids(pids: set[int]) -> dict[int, dict[str, Any]]:
 
 
 def categorize_port(port: int, command: str, pid: int | None = None) -> str:
-    """Classify a listening port into kush/odoo/db/dev/system."""
+    """Classify a listening port into console/odoo/db/dev/system."""
     cmd_l = command.lower()
     if pid is not None and pid == os.getpid():
-        return "kush"
+        return "console"
     if port in (8765, 8799) and ("uvicorn" in cmd_l or "core.app" in cmd_l):
-        return "kush"
+        return "console"
     if port in (8069, 8072) or "odoo" in cmd_l:
         return "odoo"
     if port in (5432, 5433, 6379, 27017, 3306) or "postgres" in cmd_l or "redis" in cmd_l:
@@ -193,7 +193,7 @@ def kill_port_pid(pid: int, force: bool = False) -> dict[str, Any]:
     if pid <= 1:
         raise ValueError("Refusing to signal system PID <= 1")
     if pid == os.getpid():
-        raise ValueError("Refusing to terminate kush-ui-tool itself")
+        raise ValueError("Refusing to terminate this console itself")
     if pid in app_process_tree():
         raise ValueError(f"Refusing to signal PID {pid}: it runs this app (reloader, tray or terminal)")
     listening = {row["pid"] for row in parse_ss_output(_run_cmd(["ss", "-tulpnH"])) if row["pid"] is not None}

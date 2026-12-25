@@ -14,8 +14,9 @@ import uuid
 
 from core.fingerprint import stat_fingerprint
 from core.fs_utils import GIT_ENV, run_git, validate_safe_id
-from core.workspace import validate_git_ref
+from core.workspace import validate_git_ref, workspace_root
 
+BUNDLED_HELPER = Path(__file__).resolve().parents[2] / "tools" / "git-helper.sh"
 ALLOWED_COMMANDS = ("status", "fetch", "pull", "cleanup", "rebase", "gc", "all", "checkout")
 GIT_REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,119}$")
 DEFAULT_JOB_TIMEOUT = 600  # 10 minutes for large multi-remote fetches
@@ -31,11 +32,11 @@ def get_workspace_root(explicit_root: Path | None = None) -> Path:
     env_root = os.environ.get("GIT_HELPER_ROOT", "").strip()
     if env_root:
         return Path(env_root).expanduser()
-    return Path.home() / "Workspace"
+    return workspace_root()
 
 
 def find_git_helper(explicit_path: Path | None = None) -> Path | None:
-    """Locate git-helper.sh if installed in the workspace."""
+    """Locate git-helper.sh: the workspace's own, else the one that comes with this app."""
     candidates: list[Path] = []
     if explicit_path is not None:
         candidates.append(explicit_path)
@@ -45,7 +46,8 @@ def find_git_helper(explicit_path: Path | None = None) -> Path | None:
     ws = get_workspace_root()
     candidates.extend([
         ws / "git-helper.sh",
-        ws / "ai" / "repo" / "tools" / "git-helper" / "git-helper.sh",
+        ws / "tools" / "git-helper.sh",
+        BUNDLED_HELPER,
     ])
     for cand in candidates:
         if cand.is_file():

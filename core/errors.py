@@ -1,4 +1,4 @@
-"""Typed HTTP error classes and FastAPI exception handlers for Kush UI Tool modules."""
+"""Typed HTTP error classes and FastAPI exception handlers for Agent Session Manager modules."""
 
 from __future__ import annotations
 

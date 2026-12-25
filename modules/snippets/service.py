@@ -1,10 +1,9 @@
-"""Persistent prompt and command snippets service for Kush UI Tool."""
+"""Persistent prompt and command snippets service for Agent Session Manager."""
 
 from __future__ import annotations
 
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import threading
@@ -13,6 +12,7 @@ from typing import Any
 import uuid
 
 from core.fs_utils import validate_safe_id, write_json
+from core.settings import config_dir, env_setting
 
 VALID_CATEGORIES = ("odoo", "git", "sql", "prompt", "shell")
 _VAR_RE = re.compile(r"\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}")
@@ -23,10 +23,10 @@ def get_snippets_file(path: Path | None = None) -> Path:
     """Return the snippets JSON storage path."""
     if path is not None:
         return path
-    env = os.environ.get("KUSH_SNIPPETS_FILE", "").strip()
+    env = env_setting("SNIPPETS_FILE")
     if env:
         return Path(env)
-    return Path.home() / ".config" / "kush-ui-tool" / "snippets.json"
+    return config_dir() / "snippets.json"
 
 
 def extract_vars(body: str) -> list[str]:

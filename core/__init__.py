@@ -1,1 +1,1 @@
-"""Kush UI Tool core shell package."""
+"""Agent Session Manager core shell package."""

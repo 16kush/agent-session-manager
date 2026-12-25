@@ -1,4 +1,4 @@
-/** Git Manager frontend module: mounts into Kush UI Tool shell. */
+/** Git Manager frontend module: mounts into Agent Session Manager shell. */
 
 import { SEARCH_SVG, bindSearchInput, paginateList, renderChipGroup, renderPaginationBar, setInteractiveStats, syncChipGroup } from "../../../core/static/js/ui.js";
 import { bindSortHeaders, sortRows, sortTh, syncSortHeaders } from "../../../core/static/js/kit/sort.js";

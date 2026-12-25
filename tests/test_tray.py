@@ -28,18 +28,18 @@ def test_build_dashboard_url():
 
 
 def test_build_uvicorn_cmd(tmp_path: Path):
+    # Not installed yet: run.sh does that first.
+    assert tray.build_uvicorn_cmd(tmp_path, "127.0.0.1", 8765) == [str(tmp_path / "run.sh")]
+
+    python_bin = tmp_path / "venv" / "bin" / "python"
+    python_bin.parent.mkdir(parents=True)
+    python_bin.write_text("#!/bin/sh\n", encoding="utf-8")
     cmd = tray.build_uvicorn_cmd(tmp_path, "127.0.0.1", 8765)
-    assert cmd[0] == "uvicorn"
+    assert cmd[:3] == [str(python_bin), "-m", "uvicorn"]
     assert "core.app:app" in cmd
     assert "--app-dir" in cmd and str(tmp_path) in cmd
     assert "--no-access-log" not in cmd
     assert "--log-level" in cmd and cmd[cmd.index("--log-level") + 1] == "info"
-
-    fake_uvicorn = tmp_path / "venv" / "bin" / "uvicorn"
-    fake_uvicorn.parent.mkdir(parents=True)
-    fake_uvicorn.write_text("#!/bin/sh\n", encoding="utf-8")
-    cmd_with_venv = tray.build_uvicorn_cmd(tmp_path, "127.0.0.1", 8765)
-    assert cmd_with_venv[0] == str(fake_uvicorn)
 
 
 def test_is_port_open():

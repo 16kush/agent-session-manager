@@ -42,7 +42,7 @@ def test_snippets_crud_api(tmp_path: Path) -> None:
             "tags": ["test", "orm"],
             "body": "./odoo-bin -d {{db}} --test-tags {{tag}}",
         },
-        headers={"X-Requested-With": "kush-ui"},
+        headers={"X-Requested-With": "agent-ctl"},
     )
     assert created.status_code == 200
     snip_id = created.json()["id"]
@@ -56,14 +56,14 @@ def test_snippets_crud_api(tmp_path: Path) -> None:
             "tags": ["test"],
             "body": "./odoo-bin -d {{db}} --stop-after-init",
         },
-        headers={"X-Requested-With": "kush-ui"},
+        headers={"X-Requested-With": "agent-ctl"},
     )
     assert updated.status_code == 200
     assert updated.json()["vars"] == ["db"]
 
     deleted = client.delete(
         f"/api/snippets/{snip_id}",
-        headers={"X-Requested-With": "kush-ui"},
+        headers={"X-Requested-With": "agent-ctl"},
     )
     assert deleted.status_code == 200
     assert client.get("/api/snippets").json()["total_count"] == 0
@@ -78,7 +78,7 @@ def test_corrupt_store_is_never_overwritten(tmp_path) -> None:
     broken = '[{"id": "a1", "title": "keep me", "body": "x", "category": "shell"},'  # truncated write
     store.write_text(broken, encoding="utf-8")
     client = TestClient(create_app(enabled_modules={"snippets"}, module_kwargs={"snippets": {"snippets_file": store}}))
-    headers = {"X-Requested-With": "kush-ui"}
+    headers = {"X-Requested-With": "agent-ctl"}
 
     assert client.get("/api/snippets").status_code == 409
     res = client.post("/api/snippets", json={"title": "new", "body": "echo", "category": "shell"}, headers=headers)

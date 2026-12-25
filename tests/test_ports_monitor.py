@@ -34,7 +34,7 @@ def test_parse_ss_and_categorize() -> None:
     assert rows[3]["bind"] == "[::1]"
     assert ports_svc.categorize_port(8069, "python3 odoo-bin") == "odoo"
     assert ports_svc.categorize_port(5432, "postgres") == "db"
-    assert ports_svc.categorize_port(8765, "uvicorn core.app:app") == "kush"
+    assert ports_svc.categorize_port(8765, "uvicorn core.app:app") == "console"
 
 
 def test_list_ports_filtering_and_kill_guards(monkeypatch) -> None:
@@ -82,19 +82,19 @@ def test_ports_api_endpoints_and_safety(monkeypatch) -> None:
     assert res.json()["total_count"] == 1
 
     # Refuse PID 1
-    bad = client.post("/api/ports/kill", json={"pid": 1}, headers={"X-Requested-With": "kush-ui"})
+    bad = client.post("/api/ports/kill", json={"pid": 1}, headers={"X-Requested-With": "agent-ctl"})
     assert bad.status_code == 400
 
     # Refuse self PID
     self_res = client.post(
         "/api/ports/kill",
         json={"pid": os.getpid()},
-        headers={"X-Requested-With": "kush-ui"},
+        headers={"X-Requested-With": "agent-ctl"},
     )
     assert self_res.status_code == 400
 
     # Refuse foreign UID
-    other = client.post("/api/ports/kill", json={"pid": 900}, headers={"X-Requested-With": "kush-ui"})
+    other = client.post("/api/ports/kill", json={"pid": 900}, headers={"X-Requested-With": "agent-ctl"})
     assert other.status_code == 403
 
     # Owned PID calls os.kill
@@ -102,7 +102,7 @@ def test_ports_api_endpoints_and_safety(monkeypatch) -> None:
         ok = client.post(
             "/api/ports/kill",
             json={"pid": 4200, "force": False},
-            headers={"X-Requested-With": "kush-ui"},
+            headers={"X-Requested-With": "agent-ctl"},
         )
         assert ok.status_code == 200
         mock_kill.assert_called_once()

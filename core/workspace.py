@@ -7,19 +7,32 @@ from pathlib import Path
 import re
 import subprocess
 
+from core.settings import env_setting, load_settings
+
 GIT_ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
 GIT_READONLY_ENV = {**GIT_ENV, "GIT_OPTIONAL_LOCKS": "0"}
 GIT_REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_./-]{0,127}$")
 
 
 def workspace_root(root: Path | None = None) -> Path:
-    """Return the workspace root directory (`KUSH_WORKSPACE_DIR` or `~/Workspace`)."""
+    """Return the workspace root directory (`ASM_WORKSPACE_DIR`, the saved setting, or `~/Workspace`)."""
     if root is not None:
         return root.expanduser().resolve()
-    env = os.environ.get("KUSH_WORKSPACE_DIR", "").strip()
-    if env:
-        return Path(env).expanduser().resolve()
+    chosen = env_setting("WORKSPACE_DIR") or load_settings().get("workspace")
+    if isinstance(chosen, str) and chosen.strip():
+        return Path(chosen).expanduser().resolve()
     return (Path.home() / "Workspace").resolve()
+
+
+def own_reviews_dir() -> Path:
+    """Where `tools/review_hook.py` saves what an answer changed."""
+    return Path.home() / ".local" / "share" / "agent-session-manager" / "reviews"
+
+
+def reviews_dir(root: Path | None = None) -> Path:
+    """The reviews to show: `ai/work/reviews` of a workspace that writes its own, else ours."""
+    workspace = workspace_root(root) / "ai" / "work" / "reviews"
+    return workspace if workspace.is_dir() else own_reviews_dir()
 
 
 def discover_repos(root: Path | None = None, depth: int = 2) -> list[Path]:

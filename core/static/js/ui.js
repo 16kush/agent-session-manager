@@ -1,4 +1,4 @@
-/** Shared DRY UI builders for Kush UI Tool modules. */
+/** Shared DRY UI builders for Agent Session Manager modules. */
 
 import { escapeHtml } from "./utils.js";
 

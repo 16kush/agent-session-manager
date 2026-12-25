@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kush UI Tool — Modular Local Console</title>
+  <title>Agent Session Manager</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <link rel="stylesheet" href="/static/css/main.css" />
 </head>
@@ -18,7 +18,7 @@
           </svg>
         </div>
         <div>
-          <h1>kush-ui-tool</h1>
+          <h1>Agent Session Manager</h1>
           <span class="subtitle mono">modular local console</span>
         </div>
       </div>
@@ -49,12 +49,15 @@
 
   <div class="app-layout">
     <aside class="app-sidebar" aria-label="Applications">
+      <div id="sidebar-owner" class="sidebar-owner" hidden></div>
       <div class="sidebar-heading mono">APPS</div>
       <nav id="view-nav" class="view-nav" role="tablist"></nav>
+      <button id="settings-open" class="sidebar-settings" type="button">Settings</button>
       <a class="sidebar-credit mono" href="https://github.com/16kush" target="_blank" rel="noopener noreferrer" title="Kush Shah on GitHub">by Kush Shah · @16kush</a>
     </aside>
     <div class="app-content">
       <nav id="app-subnav" class="app-subnav" aria-label="App Views" hidden></nav>
+      <div id="module-notice" class="module-notice" role="status" hidden></div>
       <main class="main-pane" id="module-root"></main>
     </div>
   </div>

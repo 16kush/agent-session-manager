@@ -107,7 +107,7 @@ def test_fingerprint_and_ttl_cache(tmp_path: Path) -> None:
 
 
 def test_workspace_helpers(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("KUSH_WORKSPACE_DIR", str(tmp_path))
+    monkeypatch.setenv("ASM_WORKSPACE_DIR", str(tmp_path))
     assert workspace_root() == tmp_path.resolve()
 
     repo = tmp_path / "demo"

@@ -9,6 +9,7 @@ from core.module_api import ModuleManifest, NavTab
 MODULE = ModuleManifest(
     id="live_io",
     title="Live I/O",
+    about="The requests this console itself handles",
     app_id="system",
     app_title="System",
     app_order=30,

@@ -1,4 +1,4 @@
-# Kush UI Tool (`agent-session-manager`)
+# Agent Session Manager
 
 A fast, localhost-only developer console that puts your daily AI coding sessions, Git repositories, local ports, prompt snippets, and usage stats in one place. Companion to [agentic-workbench](https://github.com/16kush/agentic-workbench).
 
@@ -6,34 +6,58 @@ A fast, localhost-only developer console that puts your daily AI coding sessions
 
 ## Quick Start
 
+Needs Python 3.11 or newer and git, on Linux or macOS (developed and tested on Linux; the Ports page is Linux only).
+
 ```bash
-git clone <your-repo-url> agent-session-manager
+git clone https://github.com/16kush/agent-session-manager.git
 cd agent-session-manager
-
-python3 -m venv venv
-./venv/bin/pip install -r requirements.txt
-
-# Start on http://127.0.0.1:8765 (or PORT=9000 ./run.sh)
 ./run.sh
-
-# Or launch the GNOME/Linux system tray icon
-./tray.py
 ```
 
-Want to load only specific modules? Set `KUSH_MODULES` (for example: `KUSH_MODULES=agent_session_manager,git_manager ./run.sh`).
+The first start installs its packages into `./venv` (a minute or two on a slow connection), then opens http://127.0.0.1:8765.
+Later starts only open it. If something is missing, `run.sh` says what to install.
+
+The first page asks for your name, the folder with your code and what to show; it ticks what it finds on your
+computer. **Settings** in the sidebar changes the answers later, without a restart.
+
+- Another port: `PORT=9000 ./run.sh`. Don't open the browser: `ASM_OPEN=0 ./run.sh`.
+- Start it from anywhere: `ln -s "$PWD/run.sh" ~/.local/bin/agent-sessions`
+- Tray icon on GNOME/Linux: `./tray.py` (needs `gir1.2-ayatanaappindicator3-0.1`)
+
+### Optional: the Review page
+
+`./run.sh review-hooks install` lets Claude Code record what each answer changed, so you can read it on the Review
+page. It shows what it adds to Claude Code's settings and asks first; `uninstall` takes it out again.
+See the [Review guide](modules/review/README.md).
+
+### Settings
+
+The settings page writes `~/.config/agent-session-manager/config.json`. Environment variables win over them:
+
+| Variable | What it sets |
+| :--- | :--- |
+| `ASM_WORKSPACE_DIR` | The folder with your git repositories (default `~/Workspace`) |
+| `ASM_MODULES` | Load only these modules, e.g. `agent_session_manager,git_manager` |
+| `ASM_DISABLED_MODULES` | Load all modules but these |
+| `ASM_PYTHON` | The Python that `run.sh` sets up `./venv` with |
+
+The older `KUSH_*` names still work.
 
 ---
 
-## What's Inside (4 Apps)
+## What's Inside (5 Apps)
 
-The left sidebar groups everything into **4 Apps**. When an App has multiple tools inside it, a clean **sub-navbar** appears at the top so you can switch views without cluttering the sidebar or the browser URL bar.
+The left sidebar groups everything into **5 Apps**. When an App has multiple tools inside it, a clean **sub-navbar** appears at the top so you can switch views without cluttering the sidebar or the browser URL bar.
 
 | App | Views Included | What You Use It For | Guide |
 | :--- | :--- | :--- | :--- |
 | **Sessions** | `Sessions`, `Live`, `Skills`, `Plans` | Browse, search, resume, compact, export, and restore Claude, Gemini, and Antigravity sessions | [Sessions Guide](modules/agent_session_manager/README.md) |
-| **Git** | `Repositories`, `Worktrees` | Check branch/dirty status across repos, batch fetch/pull/rebase, and manage parallel `git worktree` checkouts | [Git](modules/git_manager/README.md) · [Worktrees](modules/worktrees/README.md) |
-| **System** | `Ports`, `Live I/O` | Spot listening dev/DB ports, inspect full commands, kill stuck processes, and watch live API traffic | [Ports](modules/ports_monitor/README.md) · [Live I/O](modules/live_io/README.md) |
-| **Usage & Snippets** | `Usage`, `Snippets` | View local-only session/token/model breakdowns across AI CLIs and store reusable `{{variable}}` templates | [Usage](modules/ai_usage/README.md) · [Snippets](modules/snippets/README.md) |
+| **Git** | `Repositories`, `Worktrees`, `Review` | Check branch/dirty status across repos, batch fetch/pull/rebase, manage parallel `git worktree` checkouts, and review what a Claude chat just changed | [Git](modules/git_manager/README.md) · [Worktrees](modules/worktrees/README.md) · [Review](modules/review/README.md) |
+| **System** | `Ports`, `Live I/O` | Spot listening dev/Odoo/DB ports, inspect full commands, kill stuck processes, and watch live API traffic | [Ports](modules/ports_monitor/README.md) · [Live I/O](modules/live_io/README.md) |
+| **Usage** | `Usage` | View local-only session, message, token, and model breakdowns across AI CLIs (exportable to JSON/CSV) | [Usage Guide](modules/ai_usage/README.md) |
+| **Snippets** | `Snippets` | Store reusable Odoo, Git, SQL, and prompt templates with `{{variable}}` fill-in before copying | [Snippets Guide](modules/snippets/README.md) |
+
+**Your own page:** a folder in `modules/` with a `module.py` that exports `MODULE` shows up by itself. Copy a small one, such as `modules/snippets`.
 
 ---
 
@@ -56,13 +80,19 @@ The left sidebar groups everything into **4 Apps**. When an App has multiple too
 - **Run all checks:**
 
 ```bash
+./venv/bin/pip install -r requirements-dev.txt
 ./venv/bin/pytest -v
-node tests/js/ui.test.mjs
+for t in tests/js/*.test.mjs; do node "$t"; done
 for f in core/static/js/*.js modules/*/static/*.js; do node --check "$f"; done
 ```
+
+- **Updating packages:** `requirements.in` lists what the app uses itself, `requirements.txt` pins everything. Change
+  the version in both, install into a new venv, run the tests, and copy the versions of `pip freeze` over.
 
 ---
 
 ## Author
 
 Built and maintained by **Kush Shah** ([@16kush](https://github.com/16kush)).
+
+Released under the [MIT License](LICENSE).

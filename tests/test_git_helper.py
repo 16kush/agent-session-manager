@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 import pytest
 
 from core.app import create_app
-from modules.git_manager.service import discover_repos, list_repo_statuses, validate_git_ref
+from modules.git_manager.service import BUNDLED_HELPER, discover_repos, find_git_helper, list_repo_statuses, validate_git_ref
 
 
 def _init_repo(repo: Path) -> None:
@@ -53,7 +53,7 @@ def test_discover_and_api_git_helper(tmp_path: Path):
             enabled_modules={"git_manager"},
             module_kwargs={"git_manager": {"git_root": ws, "git_helper_path": helper}},
         ),
-        headers={"X-Requested-With": "kush-ui"},
+        headers={"X-Requested-With": "agent-ctl"},
     )
     res = client.get("/api/git/repos")
     assert res.status_code == 200
@@ -104,7 +104,7 @@ def test_discover_and_api_git_helper(tmp_path: Path):
             enabled_modules={"git_manager"},
             module_kwargs={"git_manager": {"git_root": ws, "git_helper_path": slow_helper}},
         ),
-        headers={"X-Requested-With": "kush-ui"},
+        headers={"X-Requested-With": "agent-ctl"},
     )
     slow_job = slow_client.post("/api/git/run", json={"command": "fetch"}).json()["job_id"]
     cancel_res = slow_client.post(f"/api/git/jobs/{slow_job}/cancel")
@@ -120,7 +120,7 @@ def test_discover_and_api_git_helper(tmp_path: Path):
             enabled_modules={"git_manager"},
             module_kwargs={"git_manager": {"git_root": ws, "git_helper_path": q_helper}},
         ),
-        headers={"X-Requested-With": "kush-ui"},
+        headers={"X-Requested-With": "agent-ctl"},
     )
     j1 = q_client.post("/api/git/run", json={"command": "fetch"}).json()
     j2 = q_client.post("/api/git/run", json={"command": "pull"}).json()
@@ -151,3 +151,15 @@ def test_discover_and_api_git_helper(tmp_path: Path):
     # Dismissing finished job works; dismissing active job (if any) fails 400
     del_res = q_client.delete(f"/api/git/jobs/{j2['job_id']}")
     assert del_res.status_code == 200 and del_res.json()["deleted"] is True
+
+
+def test_the_helper_of_the_app_is_used_unless_the_workspace_has_one(tmp_path: Path, monkeypatch):
+    monkeypatch.delenv("GIT_HELPER_PATH", raising=False)
+    monkeypatch.setenv("GIT_HELPER_ROOT", str(tmp_path))
+    assert find_git_helper() == BUNDLED_HELPER
+    _init_repo(tmp_path / "shop")
+    done = subprocess.run([str(BUNDLED_HELPER), "status"], capture_output=True, text=True)
+    assert done.returncode == 0 and "shop" in done.stdout
+    own = tmp_path / "git-helper.sh"
+    own.write_text("#!/bin/sh\n")
+    assert find_git_helper() == own

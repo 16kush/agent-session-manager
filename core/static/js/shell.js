@@ -1,9 +1,13 @@
-/** Kush UI Tool core shell: dynamic module loader, shared API, drawer, toast, confirm, and Ctrl+K. */
+/** Agent Session Manager core shell: dynamic module loader, shared API, drawer, toast, confirm, and Ctrl+K. */
 
+import { renderSetup } from "./setup.js";
 import { THEMES, escapeHtml } from "./utils.js";
 
 export const shellEls = {
   viewNav: document.getElementById("view-nav"),
+  settingsOpen: document.getElementById("settings-open"),
+  moduleNotice: document.getElementById("module-notice"),
+  sidebarOwner: document.getElementById("sidebar-owner"),
   appSubnav: document.getElementById("app-subnav"),
   statsBar: document.getElementById("stats-bar"),
   topbarActions: document.getElementById("topbar-actions"),
@@ -63,7 +67,7 @@ export function askConfirm(title, message, okLabel = "Confirm") {
 export function apiFetch(url, opts = {}) {
   return fetch(url, {
     ...opts,
-    headers: { "X-Requested-With": "kush-ui", ...(opts.headers || {}) },
+    headers: { "X-Requested-With": "agent-ctl", ...(opts.headers || {}) },
   });
 }
 
@@ -79,6 +83,16 @@ export function postJson(url, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+/** Browser data saved before the tool was renamed: `kush-state:…` becomes `asm-state:…`. */
+export function migrateStorage(storage) {
+  const old = Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((k) => k?.startsWith("kush-"));
+  for (const key of old) {
+    const next = `asm-${key.slice("kush-".length)}`;
+    if (storage.getItem(next) === null) storage.setItem(next, storage.getItem(key));
+    storage.removeItem(key);
+  }
 }
 
 export function applyTheme(theme, mode) {
@@ -208,6 +222,13 @@ const shortcutMap = new Map();
 let activeState = { appId: null, moduleId: null, tabId: null, instance: null };
 let moduleList = [];
 let appGroups = [];
+let linkKey = null; // the <key> of a link like /#<tab>/<key>, until its module takes it
+
+/** Split "#<tab>/<key>", the only kind of link into the app. */
+export function parseLink(hash) {
+  const match = /^#([\w-]+)\/([\w-]+)$/.exec(hash || "");
+  return match ? { tabId: match[1], key: match[2] } : null;
+}
 
 function cleanStaleUrl() {
   if (typeof window === "undefined") return;
@@ -323,7 +344,7 @@ export function makeShellApi(modId, signal = activeAbort.signal) {
       if (typeof fn === "function") activeKeyHandlers.push(fn);
     },
     state(key, defaults = {}) {
-      const storageKey = `kush-state:${modId}:${key}`;
+      const storageKey = `asm-state:${modId}:${key}`;
       return {
         get() {
           try {
@@ -365,6 +386,12 @@ export function makeShellApi(modId, signal = activeAbort.signal) {
       if (grp) updateAppBadge(grp);
     },
     activateTab,
+    /** The key of the link that opened the page, once. */
+    takeLinkKey() {
+      const key = linkKey;
+      linkKey = null;
+      return key;
+    },
     registerCmdActions(actions) { extraCmdActions.set(modId, actions || []); },
     isActive(tabId) { return activeState.moduleId === modId && (!tabId || activeState.tabId === tabId); },
   };
@@ -383,10 +410,10 @@ export async function activateTab(modId, tabId) {
   });
   renderSubnav(appGrp, modMeta.id, resolvedTab);
 
-  localStorage.setItem("kush-active-app", appId);
-  localStorage.setItem("kush-active-mod", modMeta.id);
-  localStorage.setItem("kush-active-tab", resolvedTab);
-  localStorage.setItem(`kush-app-tab:${appId}`, JSON.stringify({ modId: modMeta.id, tabId: resolvedTab }));
+  localStorage.setItem("asm-active-app", appId);
+  localStorage.setItem("asm-active-mod", modMeta.id);
+  localStorage.setItem("asm-active-tab", resolvedTab);
+  localStorage.setItem(`asm-app-tab:${appId}`, JSON.stringify({ modId: modMeta.id, tabId: resolvedTab }));
 
   if (activeState.moduleId && activeState.moduleId !== modMeta.id) {
     activeState.instance?.unmount?.();
@@ -400,6 +427,8 @@ export async function activateTab(modId, tabId) {
     closeDrawer();
   }
 
+  shellEls.moduleNotice.textContent = modMeta.missing || "";
+  shellEls.moduleNotice.hidden = !modMeta.missing;
   ensureModuleCss(modMeta.css);
   let mod = loadedModules.get(modMeta.id);
   try {
@@ -448,7 +477,18 @@ function showModuleError(modMeta, err) {
   shellEls.moduleRoot.replaceChildren(box);
 }
 
+function showOwner(name) {
+  if (!shellEls.sidebarOwner) return;
+  shellEls.sidebarOwner.textContent = name ? `${name}'s console` : "";
+  shellEls.sidebarOwner.hidden = !name;
+}
+
 async function boot() {
+  try {
+    migrateStorage(localStorage);
+  } catch {
+    // Storage full or blocked: the old keys stay
+  }
   const savedTheme = localStorage.getItem("asm-theme") || "midnight";
   const savedMode = localStorage.getItem("asm-mode") || "dark";
   shellEls.themeSelect.value = savedTheme;
@@ -512,9 +552,36 @@ async function boot() {
     }
   });
 
+  const link = parseLink(window.location.hash);
   cleanStaleUrl();
+  window.addEventListener("hashchange", () => {
+    const next = parseLink(window.location.hash);
+    if (!next) return;
+    cleanStaleUrl();
+    const targetMod = moduleList.find((m) => m.nav_tabs.some((t) => t.id === next.tabId));
+    if (!targetMod) return;
+    linkKey = next.key;
+    if (activeState.moduleId === targetMod.id && activeState.tabId === next.tabId) {
+      activeState.instance?.onEvent?.({ reason: "link", module: targetMod.id, key: next.key });
+    } else {
+      activateTab(targetMod.id, next.tabId);
+    }
+  });
   const res = await apiJson("/api/modules");
   moduleList = res.ok ? (res.data.modules || []) : [];
+  showOwner(res.data?.owner);
+  const setupApi = { apiJson, postJson, onSaved: () => window.location.reload() };
+  shellEls.settingsOpen.onclick = async () => {
+    const box = document.createElement("div");
+    openDrawer({ badge: "Settings", title: "Your console", body: box });
+    await renderSetup(box, setupApi);
+  };
+  if (res.data?.setup_needed) {
+    shellEls.settingsOpen.hidden = true;
+    shellEls.statsBar.textContent = "";
+    await renderSetup(shellEls.moduleRoot, setupApi);
+    return;
+  }
   appGroups = buildAppGroups(moduleList);
   shortcutMap.clear();
   shellEls.viewNav.innerHTML = "";
@@ -532,7 +599,7 @@ async function boot() {
     btn.onclick = () => {
       let saved = null;
       try {
-        saved = JSON.parse(localStorage.getItem(`kush-app-tab:${grp.id}`) || "null");
+        saved = JSON.parse(localStorage.getItem(`asm-app-tab:${grp.id}`) || "null");
       } catch {
         saved = null;
       }
@@ -554,16 +621,19 @@ async function boot() {
     for (const grp of appGroups) updateAppBadge(grp);
   }
 
-  const savedMod = localStorage.getItem("kush-active-mod");
-  const savedTab = localStorage.getItem("kush-active-tab");
+  const linkedMod = link && moduleList.find((m) => m.nav_tabs.some((t) => t.id === link.tabId));
+  if (linkedMod) linkKey = link.key;
+  const savedMod = linkedMod ? linkedMod.id : localStorage.getItem("asm-active-mod");
+  const savedTab = linkedMod ? link.tabId : localStorage.getItem("asm-active-tab");
   const initialMod = moduleList.find((m) => m.id === savedMod) || moduleList[0];
   if (initialMod) {
     const initialTab = initialMod.nav_tabs.some((t) => t.id === savedTab)
       ? savedTab
       : initialMod.nav_tabs[0]?.id;
-    await Promise.all([activateTab(initialMod.id, initialTab), refreshOverview()]);
+    refreshOverview(); // not awaited: it can take seconds, and changes are only seen once the events below are open
+    await activateTab(initialMod.id, initialTab);
   } else {
-    shellEls.statsBar.textContent = "No modules enabled";
+    shellEls.statsBar.textContent = res.ok ? "No modules enabled. Choose some in Settings." : "The console does not answer. Is it still running?";
   }
 
   if (typeof EventSource !== "undefined") {
@@ -594,6 +664,6 @@ async function boot() {
   });
 }
 
-if (typeof window !== "undefined" && !window.__KUSH_TEST__) {
+if (typeof window !== "undefined" && !window.__ASM_TEST__) {
   boot();
 }

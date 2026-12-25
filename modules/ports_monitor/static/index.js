@@ -98,7 +98,7 @@ export const { mount, onEvent, unmount } = defineModule({
         <td class="mono"><strong>${p.port}</strong></td>
         <td class="mono">${p.proto}</td>
         <td class="mono">${p.bind}</td>
-        <td><span class="badge ${p.category === "odoo" || p.category === "kush" ? "status-active" : "status-idle"}">${p.category}</span></td>
+        <td><span class="badge ${p.category === "odoo" || p.category === "console" ? "status-active" : "status-idle"}">${p.category}</span></td>
         <td class="mono">${p.pid ?? "—"}</td>
         <td><button type="button" class="preview-btn port-preview-btn" data-port="${p.port}" data-pid="${p.pid ?? ""}" style="max-width:340px;">
           <div class="mono"><strong>${p.process}</strong></div>

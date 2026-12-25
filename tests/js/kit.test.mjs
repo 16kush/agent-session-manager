@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, installMockDom, runHoot, test } from "./hoot.mjs";
 
 const SHELL_DOM_IDS = [
-  "view-nav", "app-subnav", "stats-bar", "topbar-actions", "module-root",
+  "settings-open", "module-notice", "view-nav", "app-subnav", "stats-bar", "topbar-actions", "module-root",
   "theme-select", "mode-toggle", "toast", "drawer", "drawer-backdrop",
   "drawer-expand", "drawer-close", "drawer-badge", "drawer-title",
   "drawer-title-input", "drawer-meta", "drawer-tabs", "drawer-actions",
@@ -12,7 +12,7 @@ const SHELL_DOM_IDS = [
 ];
 
 installMockDom(SHELL_DOM_IDS);
-globalThis.window.__KUSH_TEST__ = true;
+globalThis.window.__ASM_TEST__ = true;
 
 const shellMod = await import("../../core/static/js/shell.js");
 const { html, raw, on } = await import("../../core/static/js/kit/html.js");
@@ -30,6 +30,19 @@ beforeEach(() => {
 });
 
 describe("shell API & drawer", () => {
+  test("migrateStorage renames the old keys and keeps a newer value", () => {
+    localStorage.setItem("kush-state:review:view", '{"split":true}');
+    localStorage.setItem("kush-active-tab", "git");
+    localStorage.setItem("asm-active-tab", "review");
+    localStorage.setItem("asm-theme", "japanese");
+    shellMod.migrateStorage(localStorage);
+    expect(localStorage.getItem("asm-state:review:view")).toBe('{"split":true}');
+    expect(localStorage.getItem("asm-active-tab")).toBe("review");
+    expect(localStorage.getItem("asm-theme")).toBe("japanese");
+    expect(localStorage.getItem("kush-state:review:view")).toBe(null);
+    expect(localStorage.getItem("kush-active-tab")).toBe(null);
+  });
+
   test("openDrawer shows drawer, resets on close, and invokes onClose once", () => {
     let closed = 0;
     shellMod.openDrawer({

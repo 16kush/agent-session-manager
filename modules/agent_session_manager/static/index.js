@@ -1,4 +1,4 @@
-/** Agent Session Manager module entrypoint for Kush UI Tool shell. */
+/** Agent Session Manager module entrypoint for Agent Session Manager shell. */
 
 import {
   LiveAPI,
