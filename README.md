@@ -1,12 +1,16 @@
 # Agent Session Manager
 
+[![CI](https://github.com/16kush/agent-session-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/16kush/agent-session-manager/actions/workflows/ci.yml)
+
 A fast, localhost-only developer console that puts your daily AI coding sessions, Git repositories, local ports, prompt snippets, and usage stats in one place. Companion to [agentic-workbench](https://github.com/16kush/agentic-workbench).
+
+Linux-first: developed and tested on Linux. The Sessions, Git, Usage, and Snippets pages should also work on macOS; the Ports page and the GNOME tray are Linux only.
 
 ---
 
 ## Quick Start
 
-Needs Python 3.11 or newer and git, on Linux or macOS (developed and tested on Linux; the Ports page is Linux only).
+Needs Python 3.11 or newer and git. On macOS, the batch Git commands need Bash 4 or newer.
 
 ```bash
 git clone https://github.com/16kush/agent-session-manager.git
@@ -85,6 +89,8 @@ The left sidebar groups everything into **5 Apps**. When an App has multiple too
 for t in tests/js/*.test.mjs; do node "$t"; done
 for f in core/static/js/*.js modules/*/static/*.js; do node --check "$f"; done
 ```
+
+  Expected: pytest ends with `115 passed`, and each JS suite prints `hoot summary: N passed, 0 failed` (37 JS tests in all). CI runs pytest on Python 3.11 to 3.14 with Node 22.
 
 - **Updating packages:** `requirements.in` lists what the app uses itself, `requirements.txt` pins everything. Change
   the version in both, install into a new venv, run the tests, and copy the versions of `pip freeze` over.
